@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block titulo %}Cadastro de cliente{% endblock %}
+{% block conteudo %}<a class="voltar" href="{% if novo %}{% url 'clientes' %}{% else %}{% url 'cliente' cliente.pk %}{% endif %}">{% icone "arrow-left" %}Voltar</a><div class="cabeca"><h1>{% if novo %}Novo cliente{% else %}Editar cadastro{% endif %}</h1></div>
+<form method="post" class="folha media">{% csrf_token %}{% for e in form.non_field_errors %}<p class="aviso error">{{ e }}</p>{% endfor %}{% for titulo, campos in form.grupos %}{% include "partes/grupo.html" %}{% endfor %}<button class="botao">{% if novo %}Salvar cliente{% else %}Salvar{% endif %}</button>{% if not novo %}<p><small>Se o número mudar, será preciso confirmar de novo.</small></p>{% endif %}</form>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "raiz.html" %}{% load static %}{% block tema %}#f4f5ef{% endblock %}
+{% block corpo %}<div class="porta {% block lado %}com-lado{% endblock %}"><div class="porta-lado" aria-hidden="true">{% icone "marca" %}<p>O fiado da sua loja, registrado e confirmado</p></div><header class="porta-topo"><a class="marca-logo" href="{% url 'inicio' %}"><img src="{% static 'icone.svg' %}" alt=""><span>Gestor de Fiado</span></a></header>
+<main id="conteudo" class="porta-centro {% block largura %}{% endblock %}">{% include "partes/avisos.html" %}{% block conteudo %}{% endblock %}</main></div>{% endblock %}

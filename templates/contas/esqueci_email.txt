@@ -1,0 +1,8 @@
+{% autoescape off %}Olá, {{ user.nome }}.
+
+Para criar uma nova senha, abra o link abaixo. Ele vale por 1 hora.
+
+{{ protocol }}://{{ domain }}{% url 'senha_nova' uidb64=uid token=token %}
+
+Se não foi você quem pediu, ignore este e-mail. Sua senha continua a mesma.
+{% endautoescape %}

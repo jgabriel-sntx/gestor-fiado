@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block titulo %}WhatsApp da loja{% endblock %}
+{% block conteudo %}<div class="cabeca"><h1>WhatsApp da loja</h1></div>
+{% if modo == 'baileys' %}
+<section class="folha media" id="conexao" data-estado="{{ e.estado }}" data-url="{% url 'whatsapp_estado' %}">
+<p>Situação: <strong data-rotulo>{{ e.rotulo }}</strong>{% if e.numero %} ({{ e.numero|telefone }}){% endif %}</p>
+{% if e.estado == 'conectado' %}
+<p>As mensagens desta loja saem deste número. Mantenha o celular com internet e abra o WhatsApp nele de vez em quando.</p>
+<form method="post">{% csrf_token %}<button class="botao perigo" name="acao" value="desconectar">Desconectar</button></form>
+{% elif e.estado == 'desligado' %}<p>Ligue o sistema com <code>python scripts/ligar.py</code>.</p>
+{% elif e.estado == 'conectando' or e.estado == 'aguardando_qr' %}
+<div class="qr"><img data-qr alt="QR code para conectar o WhatsApp" {% if e.qr %}src="{{ e.qr }}"{% else %}hidden{% endif %}></div>
+<ol><li>No celular da loja, abra o WhatsApp.</li><li>Toque em <strong>Aparelhos conectados</strong> e depois em <strong>Conectar um aparelho</strong>.</li><li>Aponte a câmera para o código.</li></ol>
+<form method="post">{% csrf_token %}<button class="botao leve" name="acao" value="desconectar">Cancelar</button></form>
+{% else %}
+<p class="aviso warning">Esta conexão não é oficial, e o WhatsApp pode bloquear o número. <strong>Use um chip separado</strong>, não o número principal da loja.</p>
+<form method="post">{% csrf_token %}<button class="botao" name="acao" value="conectar">{% icone "whatsapp-logo" %}Conectar WhatsApp</button></form>{% endif %}
+</section>
+{% elif modo == 'oficial' %}<section class="folha"><p>Esta loja usa a API oficial: <strong>{{ conta.numero|default:"número ainda não ligado" }}</strong>.</p></section>
+{% else %}<section class="folha"><p>O sistema está em modo de teste. As mensagens aparecem na tela e não são enviadas.</p></section>{% endif %}
+<p><a href="{% url 'mensagens' %}">Ver mensagens</a></p>{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'conexao.js' %}" defer></script>{% endblock %}

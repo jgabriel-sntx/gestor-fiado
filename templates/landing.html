@@ -1,0 +1,52 @@
+{% extends "raiz.html" %}{% load static %}
+{% block titulo %}Gestor de Fiado: controle de vendas a prazo para pequenos comércios{% endblock %}
+{% block tema %}#f4f5ef{% endblock %}
+{% block cabecalho %}<meta name="description" content="Registre o fiado em segundos, receba a confirmação do cliente pelo WhatsApp e saiba quem deve, quanto e até quando.">
+<meta property="og:title" content="Gestor de Fiado"><meta property="og:description" content="O fiado da sua loja, registrado e confirmado pelo cliente."><meta property="og:type" content="website">
+<link rel="stylesheet" href="{% static 'landing.css' %}">{% endblock %}
+{% block corpo %}<div class="lp">
+<header class="lp-topo"><div class="lp-largura">
+  <a class="marca-logo" href="{% url 'inicio' %}"><img src="{% static 'icone.svg' %}" alt=""><span>Gestor de Fiado</span></a>
+  <nav aria-label="Principal"><a href="#como-funciona">Como funciona</a><a href="#recursos">Recursos</a><a href="#duvidas">Dúvidas</a></nav>
+  <div class="lp-acesso"><a href="{% url 'entrar' %}">Entrar</a><a class="botao" href="{% url 'criar_conta' %}">Criar conta</a></div>
+</div></header>
+<main id="conteudo">
+
+<section class="lp-hero lp-largura">
+  <div class="lp-hero-texto"><h1>O fiado da sua loja, registrado e confirmado</h1>
+  <p>Registre em segundos, receba a confirmação do cliente pelo WhatsApp e saiba quem deve, quanto e até quando.</p>
+  <div class="acoes"><a class="botao" href="{% url 'criar_conta' %}">Criar conta</a><a class="botao leve" href="#como-funciona">Ver como funciona</a></div></div>
+  <div class="lp-hero-visual"><img class="lp-foto" src="{% static 'img/balcao.webp' %}" width="900" height="1125" alt="Dona de mercadinho consulta o celular no balcão da loja" fetchpriority="high">
+  <img class="lp-tela" src="{% static 'img/tela-ficha.webp' %}" width="750" height="1500" alt="Tela do sistema com o saldo, o limite e o extrato de uma cliente"></div>
+</section>
+
+<section class="lp-passos lp-largura" id="como-funciona"><h2>Do balcão ao recebimento</h2>
+  <ol>
+    <li><img src="{% static 'img/tela-novo.webp' %}" width="750" height="1240" loading="lazy" alt="Tela de novo fiado com três produtos e o total"><h3>Registre a venda</h3><p>Digite as primeiras letras e o sistema sugere produto e preço.</p></li>
+    <li><img src="{% static 'img/tela-recibo.webp' %}" width="750" height="1240" loading="lazy" alt="Página em que o cliente confere os itens e confirma o fiado"><h3>O cliente confirma</h3><p>Ele recebe a lista no WhatsApp e confirma, ou avisa se algo está errado.</p></li>
+    <li><img src="{% static 'img/tela-receber.webp' %}" width="750" height="1240" loading="lazy" alt="Tela de recebimento com valor e forma de pagamento"><h3>Receba e dê baixa</h3><p>O pagamento quita primeiro o que vence antes, e o saldo se ajusta sozinho.</p></li>
+  </ol>
+</section>
+
+<section class="lp-recursos lp-largura" id="recursos"><h2>O controle que o caderno não dá</h2>
+  <div class="lp-bento">
+    <article class="b-painel"><div><h3>Veja o total a receber</h3><p>Quem mais deve, o que venceu e quanto entrou no mês, em uma tela.</p></div><img src="{% static 'img/tela-painel.webp' %}" width="1400" height="760" loading="lazy" alt="Painel com total a receber, valores vencidos e lista de clientes"></article>
+    <article class="b-limao">{% icone "identification-card" %}<h3>Limite para cada cliente</h3><p>A venda que passa do limite só sai com a liberação do gerente, e o motivo fica registrado.</p></article>
+    <article class="b-escuro">{% icone "shield-check" %}<h3>Nada some do histórico</h3><p>Todo lançamento guarda autor, data e hora. Erro se corrige com cancelamento, que também aparece.</p></article>
+    <article class="b-neutro">{% icone "users" %}<h3>Cada um com seu acesso</h3><p>O atendente vende e recebe. Desconto, estorno e limite ficam com o gerente e o dono.</p></article>
+    <article class="b-claro">{% icone "chat-circle-text" %}<h3>Lembrete sem constrangimento</h3><p>A cobrança vai só para o cliente, em horário comercial, e no máximo uma vez por dia.</p></article>
+  </div>
+</section>
+
+<section class="lp-duvidas lp-largura" id="duvidas"><h2>Dúvidas comuns</h2><div>
+  <details><summary>Preciso cadastrar todos os produtos antes?</summary><p>Não. O produto entra no catálogo na primeira vez que você vende. Depois, o sistema já sugere o nome e o preço.</p></details>
+  <details><summary>E as dívidas que já estão no caderno?</summary><p>Você lança o valor que cada cliente deve hoje, com uma observação, e continua a partir dali.</p></details>
+  <details><summary>O cliente precisa instalar alguma coisa?</summary><p>Não. Ele recebe um link no WhatsApp e responde pela página, sem senha.</p></details>
+  <details><summary>E se o cliente não concordar com a compra?</summary><p>Ele avisa pelo próprio link. A cobrança daquele fiado para até você responder ou corrigir.</p></details>
+  <details><summary>Funciona no celular?</summary><p>Sim. As telas foram feitas primeiro para o celular e também funcionam no computador.</p></details>
+</div></section>
+
+<section class="lp-final lp-largura"><div><h2>Comece pelo próximo fiado</h2><p>Crie a conta da loja, cadastre um cliente e registre a primeira venda.</p><a class="botao escuro" href="{% url 'criar_conta' %}">Criar conta</a></div></section>
+</main>
+<footer class="lp-rodape"><div class="lp-largura"><span class="marca-logo"><img src="{% static 'icone.svg' %}" alt=""><span>Gestor de Fiado</span></span><nav aria-label="Rodapé"><a href="#como-funciona">Como funciona</a><a href="#recursos">Recursos</a><a href="#duvidas">Dúvidas</a><a href="{% url 'entrar' %}">Entrar</a></nav></div></footer>
+</div>{% endblock %}

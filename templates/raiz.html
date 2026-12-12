@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="{% block tema %}#172018{% endblock %}">
+<title>{% block titulo %}Gestor de Fiado{% endblock %}</title>
+<link rel="icon" href="{% static 'icone.svg' %}">
+<link rel="preload" href="{% static 'fontes/figtree.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'app.css' %}">
+{% block cabecalho %}{% endblock %}
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+{% block corpo %}{% endblock %}
+<script src="{% static 'app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

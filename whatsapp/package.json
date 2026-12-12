@@ -1,0 +1,7 @@
+{
+  "name": "gestor-fiado-whatsapp",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "baileys": "7.0.0-rc14", "pino": "9.6.0" }
+}

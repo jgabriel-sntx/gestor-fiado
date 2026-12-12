@@ -1,0 +1,2 @@
+{% extends "porta.html" %}{% block titulo %}Nova senha{% endblock %}
+{% block conteudo %}<h1>Nova senha</h1>{% if validlink %}<form method="post" class="folha">{% include "partes/form.html" %}<button class="botao">Salvar senha</button></form>{% else %}<p>Este link não vale mais. <a href="{% url 'senha_esqueci' %}">Pedir outro</a></p>{% endif %}{% endblock %}

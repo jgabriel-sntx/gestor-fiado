@@ -1,0 +1,6 @@
+<div class="campo{% if campo.field.widget.input_type == 'checkbox' %} marcar{% endif %}">
+  <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required and campo.field.widget.input_type != 'checkbox' %} <small>(opcional)</small>{% endif %}</label>
+  {{ campo }}
+  {% if campo.help_text %}<small class="ajuda"{% if campo.auto_id %} id="{{ campo.auto_id }}_helptext"{% endif %}>{{ campo.help_text|safe }}</small>{% endif %}
+  {% for e in campo.errors %}<small class="erro">{{ e }}</small>{% endfor %}
+</div>

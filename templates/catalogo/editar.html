@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block titulo %}Produto{% endblock %}
+{% block conteudo %}<a class="voltar" href="{% url 'produtos' %}">{% icone "arrow-left" %}Produtos</a><div class="cabeca"><h1>{% if novo %}Novo produto{% else %}Editar produto{% endif %}</h1></div>
+<form method="post" class="folha media">{% include "partes/form.html" %}<button class="botao">Salvar</button><p><small>Mudar o nome ou o preço não altera os fiados já registrados.</small></p></form>
+{% if not novo and outros %}<form method="post" action="{% url 'produto_juntar' produto.pk %}" class="folha media"><h2>É repetido?</h2>{% csrf_token %}
+<div class="campo"><label for="principal">Juntar a este produto</label><select name="principal" id="principal" required><option value="">Escolha</option>{% for o in outros %}<option value="{{ o.nome }}">{{ o }}</option>{% endfor %}</select><small class="ajuda">“{{ produto }}” sai da lista e as sugestões passam a usar o outro.</small></div><button class="botao leve">Juntar</button></form>{% endif %}{% endblock %}

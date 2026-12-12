@@ -1,0 +1,1 @@
+{% extends "porta.html" %}{% block conteudo %}<h1>Você não está em nenhuma loja</h1><p>Seu acesso foi desativado. Fale com o dono da loja.</p><form method="post" action="{% url 'sair' %}">{% csrf_token %}<button class="botao">Sair</button></form>{% endblock %}

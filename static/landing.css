@@ -1,0 +1,96 @@
+/* Só a página de apresentação. Cores, formas e botões vêm de app.css. */
+html{scroll-behavior:smooth}
+.lp{overflow-x:clip}
+.lp-largura{width:100%;max-width:1200px;margin-inline:auto;padding-inline:20px}
+.lp h2{font-size:clamp(1.875rem,4.4vw,2.875rem);line-height:1.08;font-weight:700;letter-spacing:-.035em;margin:0 0 clamp(28px,4vw,52px);max-width:18ch;text-wrap:balance}
+.lp h3{font-size:1.25rem;letter-spacing:-.015em;margin:0 0 6px}
+.lp p{color:var(--fraco);margin:0}
+.lp-topo{position:sticky;top:0;z-index:20;background:#f4f5eff2;border-bottom:1px solid var(--linha)}
+.lp-topo>div{display:flex;align-items:center;gap:20px;height:68px}
+.lp-topo nav{display:none;gap:28px;margin:0 auto}
+.lp-topo nav a,.lp-acesso>a:first-child{color:var(--texto);font-weight:550;text-decoration:none}
+.lp-topo nav a:hover,.lp-acesso>a:first-child:hover{text-decoration:underline}
+.lp-acesso{display:flex;align-items:center;gap:16px;margin-left:auto}
+.lp-acesso .botao{min-height:44px;padding-inline:14px}
+@media(max-width:479px){.lp-topo>div{gap:10px;padding-inline:16px}.lp-topo .marca-logo{gap:8px;font-size:.9375rem}.lp-acesso{gap:12px}}
+
+.lp-hero{display:grid;gap:40px;padding-top:36px;padding-bottom:72px}
+.lp h1{font-size:clamp(2.25rem,4.3vw,3.375rem);line-height:1.06;font-weight:700;letter-spacing:-.045em}
+.lp-hero-texto p{font-size:1.1875rem;max-width:44ch;margin:20px 0 28px}
+.lp-hero-visual{position:relative;padding:20px 20px 0 25%;margin-bottom:28px}
+.lp-hero-visual::before{content:"";position:absolute;inset:0 -20px 18% 9%;background:var(--limao);border-radius:var(--r) 0 0 var(--r)}
+.lp-hero-visual img{position:relative}
+.lp-foto{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r)}
+.lp-hero-visual .lp-tela{position:absolute;left:0;bottom:-28px;width:44%;height:auto;border-radius:var(--r);border:5px solid var(--grafite);box-shadow:0 24px 48px -20px #17201866}
+
+.lp-passos{padding-block:clamp(64px,9vw,120px)}
+.lp-passos ol{list-style:none;margin:0 -20px;padding:4px 20px 12px;display:grid;grid-auto-flow:column;grid-auto-columns:min(76vw,320px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px}
+.lp-passos li{scroll-snap-align:start}
+.lp-passos img{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--neutro);margin-bottom:20px}
+
+.lp-recursos{padding-block:clamp(24px,4vw,48px)}
+.lp-bento{display:grid;gap:16px}
+.lp-bento article{border-radius:var(--r);padding:26px;display:flex;flex-direction:column;background:var(--papel);border:1px solid var(--linha);overflow:hidden}
+.lp-bento article>.i{width:30px;height:30px;margin-bottom:36px}
+.lp-bento .b-painel{padding-bottom:0;gap:26px;background:var(--limao-suave);border-color:var(--limao-suave)}
+.b-painel img{display:block;width:calc(100% + 26px);max-width:none;height:auto;border-radius:12px 0 0 0;border:1px solid var(--neutro);border-width:1px 0 0 1px;margin-top:auto}
+.lp-bento .b-limao{background:var(--limao);border-color:var(--limao)}
+.lp .b-limao p{color:#2b3a22}
+.lp-bento .b-escuro{background:var(--grafite);border-color:var(--grafite);color:#f4f5ef}
+.b-escuro>.i{color:var(--limao)}
+.lp .b-escuro p{color:#c3cec3}
+.lp-bento .b-neutro{background:var(--neutro);border-color:var(--neutro)}
+.lp .b-neutro p{color:#434d44}
+.b-claro>.i{color:var(--verde)}
+
+.lp-duvidas{padding-block:clamp(56px,8vw,104px);display:grid;gap:0 64px}
+.lp-duvidas details+details{border-top:1px solid #cbd3c5}
+.lp-duvidas summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:1.125rem;font-weight:600;cursor:pointer;list-style:none}
+.lp-duvidas summary::-webkit-details-marker{display:none}
+.lp-duvidas summary:hover{color:var(--link)}
+.lp-duvidas summary::after{content:"";width:10px;height:10px;border:solid var(--verde);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none;transition:transform .25s var(--suave)}
+.lp-duvidas [open]>summary::after{transform:rotate(225deg)}
+.lp-duvidas details p{padding:0 40px 22px 0;max-width:60ch}
+
+.lp-final>div{background:var(--limao);border-radius:var(--r);padding:clamp(36px,7vw,80px) clamp(24px,6vw,72px)}
+.lp-final h2{margin-bottom:14px}
+.lp .lp-final p{color:#2b3a22;font-size:1.125rem;margin-bottom:28px}
+.lp-final :focus-visible{outline-color:var(--grafite)}
+.lp-rodape{padding:44px 0}
+.lp-rodape>div,.lp-rodape nav{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
+.lp-rodape>div{justify-content:space-between}
+.lp-rodape nav a{color:var(--texto);text-decoration:none;min-height:32px}
+.lp-rodape nav a:hover{text-decoration:underline}
+
+@media(min-width:768px){
+  .lp-largura{padding-inline:32px}
+  .lp-topo nav{display:flex}
+  .lp-acesso{margin-left:0}
+  .lp-bento{grid-template-columns:repeat(6,1fr)}
+  .b-painel{grid-column:span 4;grid-row:span 2}
+  .b-limao,.b-escuro{grid-column:span 2}
+  .b-neutro,.b-claro{grid-column:span 3}
+  .lp-passos ol{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;gap:32px;margin:0;padding:0;overflow:visible}
+  .lp-passos li:nth-child(2){margin-top:56px}
+  .lp-passos li:nth-child(3){margin-top:112px}
+}
+@media(min-width:960px){
+  .lp-hero{grid-template-columns:1.35fr 1fr;align-items:center;gap:48px;padding-top:40px;padding-bottom:88px}
+  .lp-foto{aspect-ratio:auto;height:min(560px,calc(100dvh - 220px));min-height:400px}
+  .lp-hero-visual .lp-tela{width:auto;height:72%}
+  .lp-hero-visual{padding:36px 36px 36px 25%;margin-bottom:0}
+  .lp-hero-visual::before{inset:0 min(-32px,calc((100vw - 1136px)/-2)) 0 10%}
+  .lp-duvidas{grid-template-columns:1fr 1.5fr}
+}
+/* O texto chega antes da imagem; os passos surgem na ordem em que acontecem. */
+@media(prefers-reduced-motion:no-preference){
+  @keyframes subir{from{opacity:0;transform:translateY(20px)}}
+  .lp-hero-texto>*{animation:subir .7s var(--suave) backwards}
+  .lp-hero-texto>:nth-child(2){animation-delay:.07s}
+  .lp-hero-texto>:nth-child(3){animation-delay:.14s}
+  .lp-tela{animation:subir .9s .25s var(--suave) backwards}
+  @supports(animation-timeline:view()){
+    .lp-passos li,.lp-bento article{animation:subir linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+  }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

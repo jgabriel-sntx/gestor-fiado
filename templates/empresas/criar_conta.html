@@ -1,0 +1,3 @@
+{% extends "porta.html" %}{% block titulo %}Criar conta{% endblock %}{% block lado %}{% endblock %}{% block largura %}larga{% endblock %}
+{% block conteudo %}<h1>Criar conta</h1><p>Em seguida você confirma seu e-mail e já pode cadastrar o primeiro cliente.</p>
+<form method="post" class="folha">{% csrf_token %}{% for e in form.non_field_errors %}<p class="aviso error">{{ e }}</p>{% endfor %}{% for titulo, campos in form.grupos %}{% include "partes/grupo.html" %}{% endfor %}<button class="botao">Criar conta</button></form><p>Já tem conta? <a href="{% url 'entrar' %}">Entrar</a></p>{% endblock %}

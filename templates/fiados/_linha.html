@@ -1,0 +1,5 @@
+<div class="item"><div class="campo nome"><label>Produto<input name="item_descricao" value="{{ l.descricao }}" autocomplete="off" maxlength="120" role="combobox" aria-expanded="false" aria-autocomplete="list"></label><ul class="sugestoes" role="listbox" hidden></ul></div>
+<label class="campo">Qtd.<input name="item_quantidade" value="{{ l.quantidade|default:'1' }}" inputmode="decimal"></label>
+<label class="campo">Un.<select name="item_unidade">{% for u in unidades %}<option {% if u == l.unidade %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></label>
+<label class="campo">Preço<input name="item_preco" value="{{ l.preco }}" inputmode="decimal" placeholder="0,00"></label>
+<output class="num">0,00</output><button type="button" class="tirar" aria-label="Tirar item">{% icone "x" %}</button></div>

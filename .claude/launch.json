@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gestor-fiado",
+      "runtimeExecutable": "C:/Users/jgabr/.venvs/gestor-fiado/Scripts/python.exe",
+      "runtimeArgs": ["scripts/ligar.py"],
+      "port": 8010
+    }
+  ]
+}

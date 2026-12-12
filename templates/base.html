@@ -1,0 +1,30 @@
+{% extends "raiz.html" %}{% load static %}
+{% block corpo %}{% if membro %}<div class="casca">
+<header class="lateral">
+  <a class="marca-logo" href="{% url 'painel' %}"><img src="{% static 'icone.svg' %}" alt=""><span>{{ membro.empresa }}</span></a>
+  <nav class="menu" aria-label="Principal">
+    {% if membro.e_gerente %}<a href="{% url 'painel' %}" {% if request.path == '/painel/' %}aria-current="page"{% endif %}>{% icone "house" %}Painel</a>{% endif %}
+    <a href="{% url 'clientes' %}" {% if '/clientes/' in request.path or '/fiados/' in request.path %}aria-current="page"{% endif %}>{% icone "users" %}Clientes</a>
+    <a href="{% url 'produtos' %}" {% if '/produtos/' in request.path %}aria-current="page"{% endif %}>{% icone "package" %}Produtos</a>
+    <details><summary>{% icone "dots-three-outline" %}Mais</summary><div class="mais-itens">
+      {% if membro.e_gerente %}<a href="{% url 'mensagens' %}" {% if '/mensagens/' in request.path %}aria-current="page"{% endif %}>{% icone "chat-circle-text" %}Mensagens</a>{% endif %}
+      {% if membro.e_dono %}
+      <a href="{% url 'equipe' %}" {% if '/equipe/' in request.path %}aria-current="page"{% endif %}>{% icone "user-plus" %}Equipe</a>
+      <a href="{% url 'whatsapp_conexao' %}" {% if '/whatsapp/' in request.path %}aria-current="page"{% endif %}>{% icone "whatsapp-logo" %}WhatsApp da loja</a>
+      <a href="{% url 'configuracoes' %}" {% if '/configuracoes/' in request.path %}aria-current="page"{% endif %}>{% icone "gear" %}Configurações</a>
+      <a href="{% url 'auditoria' %}" {% if '/auditoria/' in request.path %}aria-current="page"{% endif %}>{% icone "shield-check" %}Auditoria</a>
+      {% endif %}
+      <div class="conta">
+      {% if minhas_lojas|length > 1 %}<form method="post" action="{% url 'trocar_empresa' %}">{% csrf_token %}
+        {% for m in minhas_lojas %}{% if m.empresa_id != membro.empresa_id %}<button name="empresa" value="{{ m.empresa_id }}">{% icone "storefront" %}Ir para {{ m.empresa }}</button>{% endif %}{% endfor %}</form>{% endif %}
+      <a href="{% url 'senha' %}">{% icone "lock-key" %}Minha senha</a>
+      <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button>{% icone "sign-out" %}Sair ({{ membro }})</button></form></div>
+    </div></details>
+  </nav>
+</header>
+<main class="conteudo" id="conteudo">
+  {% include "partes/avisos.html" %}
+  {% if membro.empresa.situacao == 'somente_leitura' %}<p class="aviso warning">Esta loja está em modo somente leitura. Você pode consultar e exportar.</p>{% endif %}
+  {% block conteudo %}{% endblock %}
+</main></div>
+{% else %}<main class="conteudo" id="conteudo">{% include "partes/avisos.html" %}{% block sem_membro %}{% endblock %}</main>{% endif %}{% endblock %}

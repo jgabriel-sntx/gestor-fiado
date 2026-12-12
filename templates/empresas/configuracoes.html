@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block titulo %}Configurações{% endblock %}
+{% block conteudo %}<div class="cabeca"><h1>Configurações</h1></div>
+<form method="post" class="folha media">{% csrf_token %}{% for titulo, campos in f_config.grupos %}{% include "partes/grupo.html" %}{% endfor %}<button class="botao" name="qual" value="config">Salvar regras</button></form>
+<form method="post" class="folha media">{% csrf_token %}{% for titulo, campos in f_empresa.grupos %}{% include "partes/grupo.html" %}{% endfor %}<button class="botao" name="qual" value="empresa">Salvar dados</button></form>
+<section class="folha media"><h2>Exportar</h2><p>Baixa uma planilha. A exportação fica registrada na auditoria.</p><div class="acoes">
+<form method="post" action="{% url 'exportar' 'clientes' %}">{% csrf_token %}<button class="botao leve">Clientes</button></form>
+<form method="post" action="{% url 'exportar' 'lancamentos' %}">{% csrf_token %}<button class="botao leve">Lançamentos</button></form></div></section>{% endblock %}
