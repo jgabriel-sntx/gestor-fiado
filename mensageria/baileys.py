@@ -32,7 +32,10 @@ def _estado(empresa, *args, **kw):
     except (OSError, ValueError):
         e = {"estado": "desligado"}
     qr = e.get("qr")
-    return {"estado": e["estado"], "rotulo": ROTULOS.get(e["estado"], e["estado"]),
+    rotulo = ROTULOS.get(e["estado"], e["estado"])
+    if e["estado"] == "conectando" and e.get("erro"):
+        rotulo = f"O WhatsApp recusou a conexão (código {e['erro']}). Tentando de novo"
+    return {"estado": e["estado"], "rotulo": rotulo,
             "numero": e.get("numero", ""),
             "qr": segno.make(qr, error="l").svg_data_uri(scale=5, border=4) if qr else ""}
 

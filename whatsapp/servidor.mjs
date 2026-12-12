@@ -12,7 +12,6 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import makeWASocket, {
   BufferJSON,
   DisconnectReason,
-  fetchLatestWaWebVersion,
   initAuthCreds,
   proto,
 } from "baileys";
@@ -26,6 +25,24 @@ if (!WHATSAPP_TOKEN || !DJANGO_URL) {
 
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const lojas = new Map();
+
+// O WhatsApp recusa (405) versões antigas do protocolo, e a embutida no pacote envelhece.
+// O projeto Baileys publica a atual; se a consulta falhar, usa a última que testamos.
+const VERSAO_TESTADA = [2, 3000, 1058448691];
+const VERSAO_URL =
+  "https://raw.githubusercontent.com/WhiskeySockets/Baileys/master/src/Defaults/baileys-version.json";
+
+async function versaoAtual() {
+  try {
+    const r = await fetch(VERSAO_URL, { signal: AbortSignal.timeout(10_000) });
+    const { version } = await r.json();
+    if (version.length === 3 && version.every(Number.isInteger)) return version;
+    throw new Error("formato inesperado");
+  } catch (erro) {
+    console.error(`Versão do WhatsApp não consultada (${erro.message}). Usando a testada.`);
+    return VERSAO_TESTADA;
+  }
+}
 const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 async function django(caminho, opcoes = {}) {
@@ -120,6 +137,7 @@ class Sessao {
 class Loja {
   estado = "desconectado"; // desconectado | conectando | aguardando_qr | conectado | bloqueado
   qr = "";
+  erro = ""; // código da última recusa, para a tela
   numero = "";
   sock = null;
   espera = 1000;
@@ -153,8 +171,7 @@ class Loja {
   async abrir() {
     this.sessao ??= await Sessao.abrir(this.id);
     const sessao = this.sessao;
-    // O WhatsApp recusa (405) versões antigas do protocolo. Pergunta a atual ao site dele.
-    const { version } = await fetchLatestWaWebVersion();
+    const version = await versaoAtual();
     if (this.removida) return;
     const sock = (this.sock = makeWASocket({
       version,
@@ -173,10 +190,12 @@ class Loja {
       if (sock !== this.sock || this.removida) return;
       if (qr) {
         this.qr = qr;
+        this.erro = "";
         this.estado = "aguardando_qr";
       }
       if (connection === "open") {
         this.qr = "";
+        this.erro = "";
         this.espera = 1000;
         this.numero = (sock.user?.id ?? "").split(/[:@]/)[0];
         this.estado = "conectado";
@@ -187,13 +206,15 @@ class Loja {
         this.qr = "";
         const motivo = lastDisconnect?.error?.output?.statusCode;
         this.avisar(`Conexão fechada (${motivo ?? "sem motivo"}).`);
+        // 515 é o reinício normal logo depois de ler o QR code.
+        this.erro = motivo === DisconnectReason.restartRequired ? "" : String(motivo ?? "");
         if (motivo === DisconnectReason.loggedOut) {
           this.sessao = null;
           this.estado = "desconectado";
           await sessao.apagar().catch((e) => this.avisar(`Sessão não apagada: ${e.message}`));
         } else if (motivo === DisconnectReason.forbidden) {
           this.estado = "bloqueado";
-        } else if (sessao.creds.me) {
+        } else if (sessao.creds.me || motivo === 405) {
           this.repetir();
         } else {
           this.sessao = null;
@@ -285,6 +306,7 @@ async function atender(req) {
   }
   return [200, {
     estado: loja?.estado ?? "desconectado", qr: loja?.qr ?? "", numero: loja?.numero ?? "",
+    erro: loja?.erro ?? "",
   }];
 }
 

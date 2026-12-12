@@ -253,7 +253,7 @@ a.linha{flex-wrap:nowrap}
 }
 @media(min-width:960px){
   .porta.com-lado{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto 1fr}
-  .porta-lado{display:flex;flex-direction:column;justify-content:flex-end;grid-row:1/-1;grid-column:1;margin:16px 0 16px 16px;padding:48px;border-radius:var(--r);background:var(--limao);overflow:hidden;position:relative}
+  .com-lado .porta-lado{display:flex;flex-direction:column;justify-content:flex-end;grid-row:1/-1;grid-column:1;margin:16px 0 16px 16px;padding:48px;border-radius:var(--r);background:var(--limao);overflow:hidden;position:relative}
   .porta-lado p{margin:0;max-width:12ch;font-size:clamp(2.25rem,3.6vw,3.25rem);font-weight:700;line-height:1.06;letter-spacing:-.04em}
   .porta-lado .i{position:absolute;right:-70px;top:-60px;width:380px;height:380px;color:var(--limao-forte)}
   .com-lado .porta-topo,.com-lado .porta-centro{grid-column:2}

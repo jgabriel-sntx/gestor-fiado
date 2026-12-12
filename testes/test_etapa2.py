@@ -224,6 +224,10 @@ class ConexaoBaileys(Base):
         self.assertEqual(Evento.objects.first().acao, "CONEXAO_WHATSAPP_PEDIDA")
         self.assertEqual(self.client.get("/whatsapp/estado/").json()["rotulo"], "Conectado")
 
+    def test_recusa_aparece_na_tela(self):
+        self.ponte({"estado": "conectando", "erro": "405"})
+        self.assertContains(self.client.get("/whatsapp/"), "recusou a conexão (código 405)")
+
     def test_servico_desligado(self):
         self.ponte(*[ConnectionRefusedError()] * 2)
         r = self.client.post("/whatsapp/", {"acao": "conectar"}, follow=True)
