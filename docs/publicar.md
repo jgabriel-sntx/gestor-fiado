@@ -34,13 +34,13 @@ As outras senhas o Render cria sozinho. **Não troque `SECRET_KEY` depois**: tod
 
 ## 5. Manter ligado
 
-O Render grátis desliga após 15 minutos sem acesso. Em [cron-job.org](https://cron-job.org), crie uma tarefa a cada 10 minutos para:
+O Render grátis desliga após 15 minutos sem acesso. Em [cron-job.org](https://cron-job.org), crie uma tarefa **a cada 10 minutos, das 6h às 22h59** (fuso de Brasília), para:
 
 ```
 https://SEU-SERVICO.onrender.com/saude/
 ```
 
-Ela não consulta o banco, então não gasta a cota do Neon. As 750 horas grátis por mês valem para a conta inteira: outro serviço grátis ligado direto no mesmo Render estoura o limite e os dois param.
+Ela não consulta o banco, então não gasta a cota do Neon. As 750 horas grátis por mês valem para a conta inteira do Render, somando todos os serviços. Com esse horário o Gestor usa cerca de 530 e sobram umas 220 para os outros. Ligado o dia todo usaria 744, e qualquer outro serviço faria **todos** pararem até o mês seguinte. De madrugada ele dorme, e as mensagens esperam até de manhã.
 
 ## 6. Primeiro acesso
 
