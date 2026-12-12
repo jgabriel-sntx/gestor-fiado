@@ -4,6 +4,7 @@ Registro e controle de vendas fiado para pequenos comércios. Django 5.2 e Postg
 
 - [Modelagem do sistema](docs/modelagem.md)
 - [Glossário](CONTEXT.md)
+- [Publicar no Render e no Neon](docs/publicar.md)
 
 ## Rodar no computador
 
@@ -40,7 +41,7 @@ Para o link do comprovante abrir no celular, ligue com `python scripts/ligar.py 
 - Clientes da demonstração têm números fictícios e nunca recebem mensagem. Para testar, cadastre um cliente com um celular seu.
 - `WHATSAPP_SO_PARA=5588999998888` no `.env` limita o envio a esses números.
 - `MENSAGERIA_BACKEND=mensageria.teste.MensageiroTeste` volta ao modo em que nada é enviado.
-- As sessões ficam em `~/.gestor-fiado/whatsapp/sessoes` e dão acesso ao WhatsApp das lojas: não copie nem envie a ninguém.
+- A sessão de cada loja fica no banco, criptografada com a `SECRET_KEY`. Trocar essa chave obriga a ler o QR code de novo.
 
 ### Trocar para a API oficial
 

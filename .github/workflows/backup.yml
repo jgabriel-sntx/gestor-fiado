@@ -1,0 +1,32 @@
+# Cópia diária do banco, criptografada, guardada fora do Render e do Neon por 30 dias.
+# Segredos do repositório: DATABASE_URL e BACKUP_SENHA. Restauração em docs/publicar.md.
+name: Backup do banco
+on:
+  schedule:
+    - cron: "17 6 * * *" # 3h17 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Copiar e criptografar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" && test -n "$BACKUP_SENHA"
+          docker run --rm -e DATABASE_URL postgres:18 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL"' > fiado.dump
+          test -s fiado.dump
+          gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric \
+            --cipher-algo AES256 -o fiado.dump.gpg fiado.dump <<< "$BACKUP_SENHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fiado-${{ github.run_id }}
+          path: fiado.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

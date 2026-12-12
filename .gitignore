@@ -4,4 +4,4 @@ __pycache__/
 .venv/
 venv/
 /staticfiles/
-.claude/settings.local.json
+.claude/

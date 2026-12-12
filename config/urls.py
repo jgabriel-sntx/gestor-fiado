@@ -10,6 +10,7 @@ from contas import views as contas
 from empresas import views as empresas
 from fiados import views as fiados
 from mensageria import views as mensageria
+from mensageria import interno
 from mensageria.webhook import webhook
 
 urlpatterns = [
@@ -55,6 +56,8 @@ urlpatterns = [
     path("clientes/<uuid:pk>/promessa/", cobranca.prometer, name="promessa"),
     path("whatsapp/", mensageria.conexao, name="whatsapp_conexao"),
     path("whatsapp/estado/", mensageria.conexao_estado, name="whatsapp_estado"),
+    path("interno/whatsapp/", interno.sessoes),
+    path("interno/whatsapp/<uuid:pk>/", interno.sessao),
     path("whatsapp/webhook/", webhook, name="whatsapp_webhook"),
     path("mensagens/", mensageria.lista, name="mensagens"),
     path("mensagens/<uuid:pk>/reenviar/", mensageria.tentar_de_novo, name="mensagem_reenviar"),

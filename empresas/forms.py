@@ -1,5 +1,7 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import password_validation
+from django.utils.crypto import constant_time_compare
 
 from config.base import limpar_cep, limpar_cnpj, limpar_cpf, limpar_telefone
 from contas.models import Usuario
@@ -56,13 +58,27 @@ class EmpresaForm(EnderecoMixin, forms.ModelForm):
 
 
 class CriarContaForm(EmpresaForm):
-    GRUPOS = [("Seu acesso", ["nome", "email", "senha"]), *EmpresaForm.GRUPOS]
+    GRUPOS = [("Seu acesso", ["nome", "email", "senha", "convite"]), *EmpresaForm.GRUPOS]
     nome = forms.CharField(label="Seu nome", max_length=120)
     email = forms.EmailField(label="Seu e-mail")
     senha = forms.CharField(label="Crie uma senha", strip=False,
                             widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
                             help_text="8 caracteres ou mais.")
+    convite = forms.CharField(label="Código de convite", required=False)
     field_order = ["nome", "email", "senha"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if settings.CODIGO_CONVITE:
+            self.fields["convite"].required = True
+        else:
+            del self.fields["convite"]
+
+    def clean_convite(self):
+        convite = self.cleaned_data["convite"].strip()
+        if not constant_time_compare(convite, settings.CODIGO_CONVITE):
+            raise forms.ValidationError("Código de convite inválido.")
+        return convite
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()

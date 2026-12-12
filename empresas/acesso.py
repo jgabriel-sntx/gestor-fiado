@@ -1,6 +1,8 @@
 """Quem está usando, em qual Empresa e com qual papel."""
+import ipaddress
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -48,8 +50,17 @@ def acesso(papel=None):
     return decorar
 
 
+def ip_do_visitante(request):
+    """IP real, ou None se o valor não for um endereço válido."""
+    valor = request.META.get(settings.IP_HEADER or "REMOTE_ADDR", "").strip()
+    try:
+        return str(ipaddress.ip_address(valor))
+    except ValueError:
+        return None
+
+
 def origem(request):
-    return {"ip": request.META.get("REMOTE_ADDR") or None,
+    return {"ip": ip_do_visitante(request),
             "aparelho": request.META.get("HTTP_USER_AGENT", "")}
 
 

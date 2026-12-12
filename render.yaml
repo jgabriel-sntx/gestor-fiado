@@ -1,0 +1,26 @@
+# Descreve o serviço para o Render. Segredos não ficam aqui: ver docs/publicar.md.
+services:
+  - type: web
+    name: gestor-fiado
+    runtime: docker
+    plan: free
+    region: virginia # perto do banco no Neon (AWS Virginia)
+    branch: main
+    healthCheckPath: /saude/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WHATSAPP_TOKEN
+        generateValue: true
+      - key: CODIGO_CONVITE
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: MENSAGERIA_BACKEND
+        value: mensageria.baileys.MensageiroBaileys
+      - key: IP_HEADER
+        value: HTTP_CF_CONNECTING_IP

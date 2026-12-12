@@ -22,6 +22,14 @@ class ContaWhatsApp(Modelo):
         return sum(s in ("APPROVED", "REINSTATED") for s in self.modelos.values())
 
 
+class SessaoWhatsApp(Modelo):
+    """Sessão do Baileys. Dá acesso ao WhatsApp da loja, por isso fica criptografada."""
+
+    empresa = models.OneToOneField(Empresa, models.PROTECT, related_name="sessao_whatsapp")
+    dados = models.BinaryField()
+    atualizada_em = models.DateTimeField(auto_now=True)
+
+
 class Mensagem(Modelo):
     class Tipo(models.TextChoices):
         COMPROVANTE = "comprovante", "Comprovante"

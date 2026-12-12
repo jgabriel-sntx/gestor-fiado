@@ -4,25 +4,118 @@
 //   POST   /lojas/{id}/conectar
 //   POST   /lojas/{id}/enviar   {telefone, texto}
 //   DELETE /lojas/{id}          desconecta e apaga a sessão
+//   POST   /encerrar            salva tudo e desliga
+// A sessão de cada loja fica no banco, guardada pelo Django: o disco do Render é apagado
+// a cada reinício.
 import http from "node:http";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { createHash, timingSafeEqual } from "node:crypto";
 import makeWASocket, {
+  BufferJSON,
   DisconnectReason,
   fetchLatestWaWebVersion,
-  useMultiFileAuthState,
+  initAuthCreds,
+  proto,
 } from "baileys";
 import pino from "pino";
 
-const { WHATSAPP_TOKEN, WHATSAPP_SESSOES, WHATSAPP_PORTA = "3010" } = process.env;
-if (!WHATSAPP_TOKEN || !WHATSAPP_SESSOES) {
+const { WHATSAPP_TOKEN, DJANGO_URL, WHATSAPP_PORTA = "3010" } = process.env;
+if (!WHATSAPP_TOKEN || !DJANGO_URL) {
   console.error("Ligue pelo comando: python scripts/ligar.py");
   process.exit(1);
 }
 
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const lojas = new Map();
+const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+async function django(caminho, opcoes = {}) {
+  const r = await fetch(`${DJANGO_URL}/interno/whatsapp/${caminho}`, {
+    ...opcoes,
+    // Chamada local, que não passa pelo proxy que cuida do HTTPS.
+    headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, "X-Forwarded-Proto": "https" },
+    signal: AbortSignal.timeout(30_000),
+    redirect: "error",
+  });
+  if (!r.ok && r.status !== 404) throw new Error(`Django respondeu ${r.status}`);
+  return r;
+}
+
+// Credenciais e chaves na memória, com cópia inteira no banco. As mudanças são juntadas
+// para não escrever (nem acordar o banco) a cada mensagem.
+class Sessao {
+  timer = null;
+  ultima = 0;
+  fila = Promise.resolve();
+  morta = false;
+
+  static async abrir(id) {
+    const r = await django(`${id}/`);
+    const dados = r.status === 404 ? {} : JSON.parse(await r.text(), BufferJSON.reviver);
+    return new Sessao(id, dados);
+  }
+
+  constructor(id, { creds, chaves }) {
+    this.id = id;
+    this.creds = creds ?? initAuthCreds();
+    this.chaves = new Map(Object.entries(chaves ?? {}));
+  }
+
+  get estado() {
+    return {
+      creds: this.creds,
+      keys: {
+        get: async (tipo, ids) => {
+          const achadas = {};
+          for (const id of ids) {
+            let v = this.chaves.get(`${tipo}:${id}`);
+            if (v && tipo === "app-state-sync-key") v = proto.Message.AppStateSyncKeyData.fromObject(v);
+            if (v) achadas[id] = v;
+          }
+          return achadas;
+        },
+        set: async (mudancas) => {
+          for (const [tipo, itens] of Object.entries(mudancas))
+            for (const [id, v] of Object.entries(itens))
+              v ? this.chaves.set(`${tipo}:${id}`, v) : this.chaves.delete(`${tipo}:${id}`);
+          this.agendar();
+        },
+      },
+    };
+  }
+
+  agendar() {
+    if (this.timer || this.morta) return;
+    const desdeUltima = Date.now() - this.ultima;
+    this.timer = setTimeout(() => this.salvar(), Math.max(5_000, 60_000 - desdeUltima));
+  }
+
+  // `abriu` avisa o Django que a loja conectou e as mensagens paradas podem sair.
+  salvar(abriu = false) {
+    clearTimeout(this.timer);
+    this.timer = null;
+    if (this.morta || !this.creds.me) return this.fila; // QR code que ninguém leu
+    this.fila = this.fila.then(async () => {
+      if (this.morta) return;
+      this.ultima = Date.now();
+      const corpo = JSON.stringify(
+        { creds: this.creds, chaves: Object.fromEntries(this.chaves) }, BufferJSON.replacer);
+      try {
+        await django(`${this.id}/${abriu ? "?abriu=1" : ""}`, { method: "PUT", body: corpo });
+      } catch (erro) {
+        console.error(`[${this.id.slice(-6)}] Sessão não salva: ${erro.message}`);
+        this.agendar();
+      }
+    });
+    return this.fila;
+  }
+
+  async apagar() {
+    this.morta = true;
+    clearTimeout(this.timer);
+    await this.fila;
+    await django(`${this.id}/`, { method: "DELETE" });
+  }
+}
 
 class Loja {
   estado = "desconectado"; // desconectado | conectando | aguardando_qr | conectado | bloqueado
@@ -31,11 +124,11 @@ class Loja {
   sock = null;
   espera = 1000;
   removida = false;
+  sessao = null;
   enviadas = new Map(); // o WhatsApp pode pedir a mesma mensagem de novo
 
   constructor(id) {
     this.id = id;
-    this.pasta = path.join(WHATSAPP_SESSOES, id);
   }
 
   avisar(texto) {
@@ -58,20 +151,24 @@ class Loja {
   }
 
   async abrir() {
-    const { state, saveCreds } = await useMultiFileAuthState(this.pasta);
+    this.sessao ??= await Sessao.abrir(this.id);
+    const sessao = this.sessao;
     // O WhatsApp recusa (405) versões antigas do protocolo. Pergunta a atual ao site dele.
     const { version } = await fetchLatestWaWebVersion();
     if (this.removida) return;
     const sock = (this.sock = makeWASocket({
       version,
-      auth: state,
+      auth: sessao.estado,
       logger: pino({ level: "silent" }),
       markOnlineOnConnect: false,
       syncFullHistory: false,
       shouldSyncHistoryMessage: () => false,
       getMessage: async (chave) => this.enviadas.get(chave.id),
     }));
-    sock.ev.on("creds.update", () => !this.removida && saveCreds());
+    sock.ev.on("creds.update", (novas) => {
+      Object.assign(sessao.creds, novas);
+      sessao.agendar();
+    });
     sock.ev.on("connection.update", async ({ connection, lastDisconnect, qr }) => {
       if (sock !== this.sock || this.removida) return;
       if (qr) {
@@ -84,19 +181,22 @@ class Loja {
         this.numero = (sock.user?.id ?? "").split(/[:@]/)[0];
         this.estado = "conectado";
         this.avisar("Conectado.");
+        sessao.salvar(true);
       }
       if (connection === "close") {
         this.qr = "";
         const motivo = lastDisconnect?.error?.output?.statusCode;
         this.avisar(`Conexão fechada (${motivo ?? "sem motivo"}).`);
         if (motivo === DisconnectReason.loggedOut) {
-          await fs.rm(this.pasta, { recursive: true, force: true });
+          this.sessao = null;
           this.estado = "desconectado";
+          await sessao.apagar().catch((e) => this.avisar(`Sessão não apagada: ${e.message}`));
         } else if (motivo === DisconnectReason.forbidden) {
           this.estado = "bloqueado";
-        } else if (state.creds.me) {
+        } else if (sessao.creds.me) {
           this.repetir();
         } else {
+          this.sessao = null;
           this.estado = "desconectado"; // ninguém leu o QR code a tempo
         }
       }
@@ -108,7 +208,7 @@ class Loja {
     lojas.delete(this.id);
     if (this.estado === "conectado") await this.sock.logout().catch(() => {});
     this.sock?.end?.(undefined);
-    await fs.rm(this.pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await (this.sessao ?? new Sessao(this.id, {})).apagar();
   }
 
   async enviar({ telefone, texto }) {
@@ -145,8 +245,21 @@ async function corpo(req) {
   return JSON.parse(texto);
 }
 
+async function encerrar() {
+  for (const loja of lojas.values()) {
+    loja.removida = true; // para de reconectar
+    loja.sock?.end?.(undefined);
+  }
+  await Promise.all([...lojas.values()].map((l) => l.sessao?.salvar()));
+}
+
 async function atender(req) {
   if (!autorizado(req)) return [401, { erro: "não autorizado" }];
+  if (req.method === "POST" && req.url === "/encerrar") {
+    await encerrar();
+    setTimeout(() => process.exit(0), 100);
+    return [200, {}];
+  }
   const [, raiz, id, acao, sobra] = req.url.split("/");
   if (raiz !== "lojas" || !ID.test(id ?? "") || sobra !== undefined) return [404, { erro: "?" }];
   let loja = lojas.get(id);
@@ -190,16 +303,16 @@ servidor.on("error", (erro) => {
 // As sessões só abrem se a porta for nossa: duas pontes brigariam pela mesma conta.
 servidor.listen(Number(WHATSAPP_PORTA), "127.0.0.1", async () => {
   console.log(`Ponte do WhatsApp na porta ${WHATSAPP_PORTA}, só neste computador.`);
-  await fs.mkdir(WHATSAPP_SESSOES, { recursive: true });
-  for (const id of await fs.readdir(WHATSAPP_SESSOES)) {
-    if (!ID.test(id)) continue;
-    const pasta = path.join(WHATSAPP_SESSOES, id);
-    const credenciais = await fs.readFile(path.join(pasta, "creds.json"), "utf8").catch(() => "{}");
-    let lida = {};
+  let ids;
+  while (!ids) {
     try {
-      lida = JSON.parse(credenciais);
-    } catch {}
-    if (!lida.me) continue; // QR code que ninguém leu
+      ids = (await (await django("")).json()).lojas;
+    } catch {
+      await pausa(2000); // o Django ainda está ligando
+    }
+  }
+  for (const id of ids) {
+    if (lojas.has(id)) continue;
     const loja = new Loja(id);
     lojas.set(id, loja);
     loja.iniciar();

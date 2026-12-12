@@ -11,6 +11,10 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.environ.get("DEBUG") == "1"
 ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # preenchido pelo Render
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+if not DEBUG:
+    ALLOWED_HOSTS.append("127.0.0.1")  # a ponte do WhatsApp, no mesmo servidor
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -30,7 +34,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.saude.SaudeMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -61,7 +67,7 @@ TEMPLATES = [
 ]
 
 # As travas do sistema dependem do PostgreSQL (bloqueio de linha e gatilhos).
-DATABASES = {"default": dj_database_url.config(conn_max_age=60)}
+DATABASES = {"default": dj_database_url.config(conn_max_age=60, conn_health_checks=True)}
 
 AUTH_USER_MODEL = "contas.Usuario"
 _V = "django.contrib.auth.password_validation."
@@ -99,12 +105,22 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024  # a Meta manda avisos de até 3 M
 WHATSAPP_SO_PARA = [n.strip() for n in os.environ.get("WHATSAPP_SO_PARA", "").split(",") if n]
 
 # Endereço usado nos links enviados por WhatsApp e e-mail.
-SITE_URL = os.environ.get("SITE_URL", "http://localhost:8010").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+            or "http://localhost:8010").rstrip("/")
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
 
-# Sem EMAIL_HOST, o e-mail só aparece no terminal.
+# Cabeçalho em que o proxy informa o IP real do visitante. Vazio: conexão direta.
+# Só use um que o proxy sempre reescreva, porque este IP vai para a auditoria.
+IP_HEADER = os.environ.get("IP_HEADER", "")
+# Se preenchido, só cria conta quem tem o código.
+CODIGO_CONVITE = os.environ.get("CODIGO_CONVITE", "")
+
+# Brevo envia por HTTPS (o Render grátis bloqueia SMTP). Sem nada, o e-mail só vai ao terminal.
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "contas.brevo.EmailBackend"
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = EMAIL_PORT == 587
 EMAIL_USE_SSL = EMAIL_PORT == 465
@@ -115,6 +131,15 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Gestor de Fiado <nao-
 PASSWORD_RESET_TIMEOUT = 3600
 
 if not DEBUG:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+    LOGGING = {
+        "version": 1, "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "root": {"handlers": ["console"], "level": "WARNING"},
+    }
     SECURE_SSL_REDIRECT = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True

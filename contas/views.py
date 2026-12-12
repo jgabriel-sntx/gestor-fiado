@@ -12,7 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from config.base import RegraVioladaError
 from contas import servicos
 from contas.models import Usuario
-from empresas.acesso import origem
+from empresas.acesso import ip_do_visitante, origem
 
 PENDENTE = "entrada_pendente"
 VALIDADE_PENDENTE = 15 * 60
@@ -44,7 +44,7 @@ class Entrar(auth.LoginView):
     redirect_authenticated_user = True
 
     def _chaves(self):
-        ip = self.request.META.get("REMOTE_ADDR", "")
+        ip = ip_do_visitante(self.request) or ""
         email = self.request.POST.get("username", "").strip().lower()[:254]
         return {f"entrar:{hash_seguro(ip + email)}": MAX_POR_CONTA,
                 f"entrar:{hash_seguro(ip)}": MAX_POR_IP}

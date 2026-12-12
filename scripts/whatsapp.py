@@ -1,7 +1,7 @@
 """Liga só a ponte do WhatsApp (Baileys). Normalmente use scripts/ligar.py.
 
-Os pacotes e as sessões ficam em ~/.gestor-fiado/whatsapp, fora do OneDrive.
-A pasta `sessoes` dá acesso ao WhatsApp das lojas: nunca copie nem envie a ninguém.
+Os pacotes ficam em ~/.gestor-fiado/whatsapp, fora do OneDrive. A sessão de cada loja
+fica no banco, criptografada, então o Django precisa estar ligado.
 """
 import os
 import secrets
@@ -13,7 +13,7 @@ from dotenv import dotenv_values
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = Path.home() / ".gestor-fiado" / "whatsapp"
-APP, SESSOES = PASTA / "app", PASTA / "sessoes"
+APP = PASTA / "app"
 
 
 def preparar_env():
@@ -42,7 +42,7 @@ def iniciar():
     env = preparar_env()
     instalar()
     return subprocess.Popen([shutil.which("node"), "servidor.mjs"], cwd=APP, env={
-        **os.environ, "WHATSAPP_TOKEN": env["WHATSAPP_TOKEN"], "WHATSAPP_SESSOES": str(SESSOES),
+        **os.environ, "WHATSAPP_TOKEN": env["WHATSAPP_TOKEN"], "DJANGO_URL": "http://127.0.0.1:8010",
         "WHATSAPP_PORTA": env.get("WHATSAPP_PORTA") or "3010"})
 
 

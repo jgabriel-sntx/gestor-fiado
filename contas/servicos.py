@@ -25,7 +25,8 @@ log = logging.getLogger(__name__)
 
 
 def email_em_teste():
-    return settings.DEBUG and "smtp" not in settings.EMAIL_BACKEND
+    return settings.DEBUG and settings.EMAIL_BACKEND.endswith(("console.EmailBackend",
+                                                              "locmem.EmailBackend"))
 
 
 def precisa_confirmar(usuario):

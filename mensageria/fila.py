@@ -1,5 +1,6 @@
-"""Fila de envio. Quem entrega é o comando `manage.py mensageiro`."""
+"""Fila de envio. Quem entrega é mensageria/entrega.py."""
 import datetime as dt
+import threading
 
 from django.db import transaction
 from django.utils import timezone
@@ -12,10 +13,13 @@ from mensageria.models import Mensagem
 
 S = Mensagem.Situacao
 VALIDADE = dt.timedelta(days=1)
+# Acorda o entregador quando ele roda no mesmo processo do site.
+novidade = threading.Event()
 
 
 def enfileirar(cliente, tipo, conteudo, chave=None):
     """Grava junto com a operação que gerou a mensagem. Devolve None se a chave já existe."""
+    transaction.on_commit(novidade.set)
     dados = dict(empresa=cliente.empresa, cliente=cliente, tipo=tipo, texto=conteudo.texto,
                  modelo=conteudo.modelo, parametros=conteudo.parametros, botao=conteudo.botao)
     if chave is None:
@@ -90,4 +94,5 @@ def reenviar(mensagem_id, membro):
         raise RegraVioladaError("Só dá para reenviar avisos e comprovantes que falharam.")
     m.situacao, m.proxima_em = S.PENDENTE, timezone.now()
     m.save()
+    transaction.on_commit(novidade.set)
     return m
