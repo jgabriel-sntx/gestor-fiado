@@ -75,3 +75,17 @@ As sessões do WhatsApp só voltam se a `SECRET_KEY` for a mesma.
 - São 0,1 de processador e 512 MB. Se ficar lento, o plano pago do Render resolve sem mudar o código.
 - O Neon permite 100 horas de processamento por mês. O sistema consulta o banco só quando há motivo, para caber nisso.
 - Os dados ficam nos Estados Unidos. Antes de abrir para o público, a política de privacidade precisa informar isso.
+
+## Administrador da plataforma
+
+É você: vê todas as lojas e pode suspender uma (modo somente leitura). Não vê fiados, pagamentos, clientes nem o texto das mensagens.
+
+1. No Render, em **Environment**, adicione `ADMIN_EMAIL` com o seu e-mail e salve. O sistema reinicia e cria o usuário.
+2. No site, use **Esqueci a senha** com esse e-mail e crie a senha.
+3. Copie o valor de `ADMIN_CAMINHO`, em **Environment**. O painel fica em:
+
+```
+https://SEU-SERVICO.onrender.com/VALOR_DE_ADMIN_CAMINHO/
+```
+
+Ao entrar, ele pede o código enviado por e-mail. Não compartilhe esse endereço. Se ele vazar, troque o valor de `ADMIN_CAMINHO`.
