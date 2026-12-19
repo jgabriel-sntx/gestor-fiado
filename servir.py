@@ -58,6 +58,9 @@ def desligar(servidor, trabalhos):
 
 def main():
     call_command("migrate", verbosity=0)
+    from contas.plataforma import garantir_administrador
+    if garantir_administrador():
+        print("Administrador da plataforma pronto.", flush=True)
     servidor = create_server(
         application, host="0.0.0.0", port=PORTA, threads=8, ident=None,
         # O proxy do Render é a única entrada, e o Django precisa do X-Forwarded-Proto.

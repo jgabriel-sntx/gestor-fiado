@@ -30,8 +30,8 @@ def email_em_teste():
 
 
 def precisa_confirmar(usuario):
-    """Quem é dono de alguma loja tem acesso a tudo, então confirma por e-mail."""
-    return usuario.membros.filter(papel="dono", ativo=True).exists()
+    """Dono de loja e administrador da plataforma confirmam por e-mail."""
+    return usuario.is_staff or usuario.membros.filter(papel="dono", ativo=True).exists()
 
 
 def _resumo(usuario, codigo):

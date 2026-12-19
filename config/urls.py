@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
 
@@ -6,6 +8,7 @@ from catalogo import views as catalogo
 from clientes import views as clientes
 from cobranca import views as cobranca
 from comprovacao import views as comprovacao
+from contas import plataforma  # noqa: F401  (troca o login do admin)
 from contas import views as contas
 from empresas import views as empresas
 from fiados import views as fiados
@@ -75,3 +78,6 @@ urlpatterns = [
     path("auditoria/", auditoria.lista, name="auditoria"),
     path("exportar/<str:qual>/", fiados.exportar, name="exportar"),
 ]
+
+if settings.ADMIN_CAMINHO:  # endereço que só o administrador conhece
+    urlpatterns.append(path(f"{settings.ADMIN_CAMINHO}/", admin.site.urls))

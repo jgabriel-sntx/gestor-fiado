@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ if not DEBUG:
     ALLOWED_HOSTS.append("127.0.0.1")  # a ponte do WhatsApp, no mesmo servidor
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -112,6 +114,10 @@ CSRF_TRUSTED_ORIGINS = [SITE_URL]
 # Cabeçalho em que o proxy informa o IP real do visitante. Vazio: conexão direta.
 # Só use um que o proxy sempre reescreva, porque este IP vai para a auditoria.
 IP_HEADER = os.environ.get("IP_HEADER", "")
+# Administrador da plataforma. O painel só existe se ADMIN_CAMINHO estiver preenchido.
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
+ADMIN_CAMINHO = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("ADMIN_CAMINHO", "")) or (
+    "plataforma" if DEBUG else "")
 # Se preenchido, só cria conta quem tem o código.
 CODIGO_CONVITE = os.environ.get("CODIGO_CONVITE", "")
 

@@ -42,7 +42,8 @@ def acesso(papel=None):
         def interna(request, *args, **kwargs):
             m = request.membro
             if m is None:
-                return render(request, "empresas/sem_empresa.html", status=403)
+                return render(request, "empresas/sem_empresa.html",
+                              status=200 if request.user.is_staff else 403)
             if (papel == "gerente" and not m.e_gerente) or (papel == "dono" and not m.e_dono):
                 raise PermissionDenied
             return view(request, *args, **kwargs)
